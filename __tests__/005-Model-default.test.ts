@@ -26,7 +26,7 @@ chai.use(chaiJsonSchema);
 describe("Testing Model Default Pattern", function () {
   /* ##################################################### */
 
-  it(`Join: Start to test Schema 
+  it(`Model: Start to test Schema 
     - Drop Table : new User().drop()
     - Create Table
     - Sync Schema
@@ -99,7 +99,7 @@ describe("Testing Model Default Pattern", function () {
     expect(dropUser).to.be.equal(true);
   });
 
-  it(`Join: Start to mock up the data in table 'users' for testing CRUD
+  it(`Model: Start to mock up the data in table 'users' for testing CRUD
     - Create : new User().create(userDataObject).save()
     - Select : new User().first()
     - CreateMultiple : new User().createMultiple(userDataArray).save()
@@ -132,7 +132,7 @@ describe("Testing Model Default Pattern", function () {
     expect(deleted).to.be.equal(true);
   });
 
-  it(`Join: Start to mock up the data in table 'posts' for testing CRUD
+  it(`Model: Start to mock up the data in table 'posts' for testing CRUD
     - Create : new Post().create(postDataObject).save()
     - Select : new Post().first()
     - CreateMultiple : new Post().createMultiple(postDataArray).save()
@@ -169,7 +169,7 @@ describe("Testing Model Default Pattern", function () {
     expect(forecDeleted).to.be.equal(false);
   });
 
-  it(`Join: Start to mock up the data in table 'postUser' for testing CRUD
+  it(`Model: Start to mock up the data in table 'postUser' for testing CRUD
     - CreateMultiple : new PostUser().createMultiple([]).save()
   `, async function () {
     const createds = await new PostUser()
@@ -179,7 +179,7 @@ describe("Testing Model Default Pattern", function () {
     expect(createds).to.be.an("array");
   });
 
-  it(`Join: User using all where conditions
+  it(`Model: User using all where conditions
     - where 
     - whereObject
     - whereIn
@@ -228,6 +228,79 @@ describe("Testing Model Default Pattern", function () {
     expect(whereIn.every((v, i) => [2, 3, 4, 5].includes(v.id))).to.be.equal(
       true
     );
+
+    const whereNotIn = await new User().whereNotIn("id", [2, 3, 4, 5]).get();
+    expect(whereNotIn).to.be.an("array");
+    expect(whereNotIn).to.be.jsonSchema(userSchemaArray);
+    expect(whereNotIn.every((v, i) => ![2, 3, 4, 5].includes(v.id))).to.be.equal(
+      true
+    );
+
+    const whereBetween = await new User().whereBetween("id", [2, 3]).get();
+    expect(whereBetween).to.be.an("array");
+    expect(whereBetween).to.be.jsonSchema(userSchemaArray);
+   
+    expect(whereBetween.every((v, i) => [2,3].includes(v.id))).to.be.equal(
+      true
+    );
+
+    const whereNotNull = await new User().whereNotNull("name").get();
+    expect(whereNotNull).to.be.an("array");
+    expect(whereNotNull).to.be.jsonSchema(userSchemaArray);
+    
+    expect(whereNotNull.every((v, i) => v.name != null)).to.be.equal(
+      true
+    );
+
+    const whereSubQuery = await new User()
+    .whereSubQuery(
+      "id", 
+      new User()
+      .select('id')
+      .where('id',[1,2])
+    ).get();
+
+    expect(whereSubQuery).to.be.an("array");
+
+    expect(whereSubQuery).to.be.jsonSchema(userSchemaArray);
+    
+    expect(whereSubQuery.every((v) => [1,2].includes(v.id))).to.be.equal(
+      true
+    );
+
+    const whereNotSubQuery = await new User()
+    .whereNotSubQuery(
+      "id", 
+      new User()
+      .select('id')
+      .where('id',[1,2])
+    ).get();
+
+    expect(whereNotSubQuery).to.be.an("array");
+
+    expect(whereNotSubQuery).to.be.jsonSchema(userSchemaArray);
+    
+    expect(whereNotSubQuery.every((v) => ![1,2].includes(v.id))).to.be.equal(
+      true
+    );
+
+    const whereQuery = await new User()
+    .whereIn('id',[1,2,3,4,5])
+    .whereQuery((q) => {
+      return q
+      .where('id',4)
+      .orWhere('id',5)
+    })
+    .get();
+
+    expect(whereQuery).to.be.an("array");
+
+    expect(whereQuery).to.be.jsonSchema(userSchemaArray);
+    
+    expect(whereQuery.every((v) => [4,5].includes(v.id))).to.be.equal(
+      true
+    );
+     
   });
 
   it(`Relation : 1:1 'user' hasOne 'post' ?`, async function () {
@@ -495,7 +568,7 @@ describe("Testing Model Default Pattern", function () {
 
 describe('Testing Model with Join condition', function () {
 
-  it('Join: INNER JOIN should return matching records only', async function () {
+  it('Model: INNER JOIN should return matching records only', async function () {
 
     const results = await new User()
     .joinModel((join) => {
@@ -513,7 +586,7 @@ describe('Testing Model with Join condition', function () {
    
   });
 
-  it('Join: LEFT JOIN should include users without posts', async function () {
+  it('Model: LEFT JOIN should include users without posts', async function () {
 
     const results = await new User()
       .leftJoinModel((join) => {
@@ -533,7 +606,7 @@ describe('Testing Model with Join condition', function () {
 
   });
 
-  it('Join: LEFT JOIN should return null joined columns when relation does not exist', async function () {
+  it('Model: LEFT JOIN should return null joined columns when relation does not exist', async function () {
 
     const result = await new User()
       .leftJoinModel((join) => {
@@ -556,7 +629,7 @@ describe('Testing Model with Join condition', function () {
     }
   });
 
-  it('Join: RIGHT JOIN should return all records from joined table', async function () {
+  it('Model: RIGHT JOIN should return all records from joined table', async function () {
 
     const results = await new User()
       .rightJoinModel((join) => {
@@ -575,7 +648,7 @@ describe('Testing Model with Join condition', function () {
     expect(results2.length).to.be.greaterThan(0);
   });
 
-  it('Join: JOIN should support multiple conditions', async function () {
+  it('Model: JOIN should support multiple conditions', async function () {
 
     const results = await new User()
       .joinModel((join) => {

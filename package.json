@@ -49,23 +49,23 @@
   "scripts": {
     "build": "rm -rf dist && tsc",
     "prepare": "npm run build",
-    "test:db": "cross-env NODE_ENV=test.$npm_config_db ts-mocha  ./__tests__/**/0*.test.ts --reporter spec --no-timeouts --recursive --reporter mochawesome --reporter-options reportDir=__tests-report__,reportFilename=errors.html,reportTitle=Unit-test --exit",
-    "test:mysql": "npm run test:db --db=mysql",
-    "test:mariadb": "npm run test:db --db=mariadb",
-    "test:postgres": "npm run test:db --db=postgres",
-    "test:sqlite": "npm run test:db --db=sqlite",
+    "test:mysql": "cross-env NODE_ENV=test.mysql ts-mocha ./__tests__/**/0*.test.ts --reporter mochawesome --reporter-options reportDir=__tests-report__/mysql,reportFilename=report,reportTitle=Unit-test --no-timeouts --recursive --exit",
+    "test:mariadb": "cross-env NODE_ENV=test.mariadb ts-mocha ./__tests__/**/0*.test.ts --reporter mochawesome --reporter-options reportDir=__tests-report__/mariadb,reportFilename=report,reportTitle=Unit-test --no-timeouts --recursive --exit",
+    "test:postgres": "cross-env NODE_ENV=test.postgres ts-mocha ./__tests__/**/0*.test.ts --reporter mochawesome --reporter-options reportDir=__tests-report__/postgres,reportFilename=report,reportTitle=Unit-test --no-timeouts --recursive --exit",
+    "test:sqlite": "cross-env NODE_ENV=test.sqlite ts-mocha ./__tests__/**/0*.test.ts --reporter mochawesome --reporter-options reportDir=__tests-report__/sqlite,reportFilename=report,reportTitle=Unit-test --no-timeouts --recursive --exit",
     "test": "npm run test:mysql && npm run test:mariadb && npm run test:postgres && npm run test:sqlite",
     "test:benchmark": "cross-env NODE_ENV=benchmark ts-node ./__tests__/benchmark.test.ts",
     "release:beta": "npm test && npm run build && npm publish --tag beta",
     "release": "sh ./release.sh",
-    "docs": "npx docsify-cli serve docs"
+    "docs": "npx docsify-cli serve docs",
+    "report:serve": "http-server __tests-report__ -p 8080 -o"
   },
   "peerDependencies": {
     "typescript": ">=5.6.2"
   },
   "dependencies": {
-    "mysql2": "3.15.3",
     "dotenv": "16.0.3",
+    "mysql2": "3.15.3",
     "pluralize": "8.0.0",
     "reflect-metadata": "0.2.2",
     "zod": "4.3.6"
@@ -87,6 +87,7 @@
     "chai-json-schema": "1.5.1",
     "cross-env": "7.0.3",
     "docsify-cli": "4.4.4",
+    "http-server": "^14.1.1",
     "mariadb": "3.4.5",
     "mocha": "10.2.0",
     "mochawesome": "7.1.3",
