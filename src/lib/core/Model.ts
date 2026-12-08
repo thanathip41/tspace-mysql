@@ -9340,8 +9340,6 @@ class Model<
       newData.push(objects);
     }
 
-    this.$state.set("DATA", this._formatedInputData(newData));
-
     columns = [
       ...new Set(
         columns.map((c) => `\`${this._valuePattern(c).replace(/\`/g, "")}\``),
