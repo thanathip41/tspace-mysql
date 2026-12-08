@@ -2245,12 +2245,12 @@ class User extends Model {
      *     deleted_at  : Blueprint.timestamp().null()
      *  }) // auto-generated table when table is not exists and auto-create column when column not exists
      * 
-     *  this.useLifecycle('beforeInsert', () => console.log('beforeInsert'))
-     *  this.useLifecycle('afterInsert',  () => console.log('afterInsert'))
-     *  this.useLifecycle('beforeUpdate', () => console.log('beforeUpdate'))
-     *  this.useLifecycle('afterUpdate',  () => console.log('afterUpdate'))
+     *  this.useLifecycle('beforeInsert', (input) => console.log('beforeInsert'))
+     *  this.useLifecycle('afterInsert',  (output) => console.log('afterInsert'))
+     *  this.useLifecycle('beforeUpdate', (input) => console.log('beforeUpdate'))
+     *  this.useLifecycle('afterUpdate',  (output) => console.log('afterUpdate'))
      *  this.useLifecycle('beforeRemove', () => console.log('beforeRemove'))
-     *  this.useLifecycle('afterRemove',  () => console.log('afterRemove'))
+     *  this.useLifecycle('afterRemove',  (deleted) => console.log('afterRemove'))
      * 
      *  this.useTransform({
      *    name : {
