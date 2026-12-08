@@ -7,8 +7,9 @@ const schema = {
     uuid            : Blueprint.varchar(50).null(),
     model           : Blueprint.varchar(100).notNull(),
     query           : Blueprint.longText().notNull(),
-    event           : Blueprint.enum('SELECTED','INSERTD','UPDATED','DELETED').default('SELECTED'),
-    user_id         : Blueprint.int().notNull(),
+    event           : Blueprint.enum('SELECTED','INSERTED','UPDATED','DELETED').default('SELECTED'),
+    actor_id        : Blueprint.int().notNull(),
+    actor_type      : Blueprint.enum('USER','SYSTEM','API','WORKER').default('USER'),
     metadata        : Blueprint.json().null(),
     auditable_ids   : Blueprint.json().null(),
     old_values      : Blueprint.json().null(),
@@ -57,7 +58,7 @@ class Audit extends Model<TS,TR> {
             const baseQuery = {
                 model: modelName,
                 query: sql,
-                user_id: userId,
+                actor_id: userId,
                 metadata : metadata == null ? null : JSON.stringify(metadata),
             }
 
@@ -82,7 +83,7 @@ class Audit extends Model<TS,TR> {
                 .table(instance['$state'].get("TABLE_AUDIT"))
                 .create({
                     ...baseQuery,
-                    event: "INSERTD",
+                    event: "INSERTED",
                     auditable_ids: (result.$meta?.insertIds ?? []).length 
                         ? JSON.stringify(result.$meta?.insertIds ?? []) 
                         : null,
@@ -98,30 +99,6 @@ class Audit extends Model<TS,TR> {
             }
 
             if (updateRegex.test(sql)) {
-
-                const getChanges = <T extends object>(
-                    oldData: T[],
-                    newData: T[],
-                    key: keyof T
-                ): Partial<T>[] => {
-                    const oldMap = new Map(oldData.map(item => [item[key], item]));
-
-                    return newData.flatMap(item => {
-                        const oldItem = oldMap.get(item[key]);
-
-                        if (!oldItem) return [];
-
-                        const changes = Object.fromEntries(
-                        Object.keys(item)
-                            .filter(k => !Object.is(oldItem[k as keyof T], item[k as keyof T]))
-                            .map(k => [k, item[k as keyof T]])
-                        );
-
-                        return Object.keys(changes).length
-                        ? [{ [key]: item[key], ...changes } as Partial<T>]
-                        : [];
-                    });
-                };
 
                 const values = await new Model()
                 .copyModel(instance, {
@@ -152,15 +129,19 @@ class Audit extends Model<TS,TR> {
                     ...baseQuery,
                     event: "UPDATED",
                     auditable_ids: values.length 
-                    ? JSON.stringify(values.map((v) => v.id)) 
-                    : null,
+                        ? JSON.stringify(values.map((v) => v.id)) 
+                        : null,
                     old_values: values.length
-                    ? JSON.stringify(values)
-                    : null,
+                        ? JSON.stringify(values)
+                        : null,
                     new_values: changed.length
-                    ? JSON.stringify(changed)
-                    : null,
-                    changes : getChanges(values,changed,instance['$state'].get('PRIMARY_KEY'))
+                        ? JSON.stringify(changed)
+                        : null,
+                    changes : Audit._getChanges(
+                        values,
+                        changed,
+                        instance['$state'].get('PRIMARY_KEY')
+                    )
                 })
                 .void()
                 .bind(instance['$pool'].get())
@@ -237,6 +218,30 @@ class Audit extends Model<TS,TR> {
 
         } catch (e) {}
     }
+
+    private static _getChanges <T extends object>(
+        oldData: T[],
+        newData: T[],
+        key: keyof T
+    ): Partial<T>[] {
+        const oldMap = new Map(oldData.map(item => [item[key], item]));
+
+        return newData.flatMap(item => {
+            const oldItem = oldMap.get(item[key]);
+
+            if (!oldItem) return [];
+
+            const changes = Object.fromEntries(
+            Object.keys(item)
+                .filter(k => !Object.is(oldItem[k as keyof T], item[k as keyof T]))
+                .map(k => [k, item[k as keyof T]])
+            );
+
+            return Object.keys(changes).length
+            ? [{ [key]: item[key], ...changes } as Partial<T>]
+            : [];
+        });
+    };
 }
 
 export { Audit }
