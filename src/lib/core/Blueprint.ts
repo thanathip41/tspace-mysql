@@ -25,18 +25,25 @@ type ResolveType<T> =
 /**
  * Class 'Blueprint' is used to make the schema for table
  * @example
- *   import { Schema , Blueprint }  from 'tspace-mysql'
- *   import sql from '../../../build/lib/core/SqlLike';
- *   await new Schema().table('users',{ 
+ *   import {  Blueprint , Model , type T }  from 'tspace-mysql';
+ * 
+ *   const schema = { 
  *      id          : Blueprint.int().notNull().primary().autoIncrement(),
  *      name        : Blueprint.varchar(255).default('my name').index(),
  *      email       : Blueprint.varchar(255).unique().compositeIndex(['verify']), // composite index email,verify
  *      json        : Blueprint.json().null(),
  *      verify      : Blueprint.tinyInt(1).notNull(),
+ *      role        : B;ueprint.enum(['A','B','C']).default('A'),
  *      created_at  : Blueprint.timestamp().null(),
  *      updated_at  : Blueprint.timestamp().null(),
  *      deleted_at  : Blueprint.timestamp().null()
  *   })
+ * 
+ *  export class User extends Model<T.Schema<typeof schema>> {
+ *    constructor() {
+ *       this.useSchema(schema);
+ *    }
+ *  }
  */
 class Blueprint<T = any> {
   private _default: string | number | boolean | null = null;
